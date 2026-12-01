@@ -11,4 +11,4 @@ if [[ -n "${1:-}" ]]; then
 else
     ver=$(sed -nE 's/.*stonecutter\.active[ (]+["'\'']([^"'\'']+)["'\''].*/\1/p' stonecutter.gradle)
 fi
-./gradlew ":${ver}:runClient" --args="--width 3840 --height 2110"
+./gradlew ":${ver}:runClient" --args="--width 3840 --height 2110 --username PieChartControls"
