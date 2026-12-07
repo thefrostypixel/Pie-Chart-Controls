@@ -34,7 +34,7 @@ public abstract class PieChartMixin implements PieChartAccessor {
     @Overwrite public void profilerPieChartKeyPress(int key) {}
 
     @Unique private int darken(int color) {
-        return color & 0xFF000000 | ((int) (.5 * ((color >> 16) & 0xFF)) << 16) | ((int) (.5 * ((color >> 8) & 0xFF)) << 8) | (int) (.5 * (color & 0xFF));
+        return color & 0xFF000000 | (int) (.5 * (color >> 16 & 0xFF)) << 16 | (int) (.5 * (color >> 8 & 0xFF)) << 8 | (int) (.5 * (color & 0xFF));
     }
 
     @Overwrite public void extractRenderState(GuiGraphicsExtractor graphics/*? if >=26.3-* {*/, int scaledScreenWidth, int scaledScreenHeight/*?}*/) {
@@ -72,9 +72,7 @@ public abstract class PieChartMixin implements PieChartAccessor {
                 }
             } else {
                 for (int i = 0; i < Math.min(Config.controlScheme == Config.ControlScheme.Custom ? Config.controlsCustomKeybinds.size() : 9, fields.size()); ++i) {
-                    prefixes.add(prefix = Config.controlScheme == Config.ControlScheme.Vanilla ? Component.literal(i + 1 + "")
-                        : Config.controlScheme == Config.ControlScheme.Hotkeys ? Keybind.key(Minecraft.getInstance().options.keyHotbarSlots[i]).getDisplayName()
-                        : Config.controlsCustomKeybinds.get(i).getDisplayName());
+                    prefixes.add(prefix = Config.controlScheme == Config.ControlScheme.Vanilla ? Component.literal(i + 1 + "") : (Config.controlScheme == Config.ControlScheme.Hotkeys ? Keybind.key(Minecraft.getInstance().options.keyHotbarSlots[i]) : Config.controlsCustomKeybinds.get(i)).getDisplayName());
                     x = Math.max(x, font.width(prefix));
                 }
             }
