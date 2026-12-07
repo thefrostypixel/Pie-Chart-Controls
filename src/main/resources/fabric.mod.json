@@ -3,7 +3,7 @@
 	"id": "pie-chart-controls",
     "version": "${version}",
 	"name": "Pie Chart Controls",
-	"description": "Lets you change how the pie chart is navigated and with which keys.",
+	"description": "Change how the pie chart is navigated and with which keys.",
 	"authors": ["thefrostypixel"],
 	"contact": {
 		"homepage": "https://modrinth.com/mod/pie-chart-controls",

@@ -1,12 +1,12 @@
 ## Features
 ### Activation mode
-Lets you change when keys navigate the pie chart and when they perform their normal actions such as selecting hotbar slots.
+Change when keys navigate the pie chart and when they perform their normal actions such as selecting hotbar slots.
 - Simultaneous: Always use keys for both at the same time.
 - Hold: Hold a selectable key to navigate the pie chart, use the keys normally otherwise.
 - Toggle: Press a selectable key to toggle navigating the pie chart, use the keys normally otherwise.
 
 ### Control scheme
-Lets you change how the pie chart is navigated and with which keys.
+Change how the pie chart is navigated and with which keys.
 - Vanilla: Press 0 to go back and 1 to 9 to go to those sub-categories.
 - Hotkeys: Press a selectable key to go back and the hotkeys for slots 1 to 9 to go to those sub-categories.
 - Custom: Press selectable keys to go back and to sub-categories.
