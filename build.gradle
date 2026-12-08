@@ -12,7 +12,7 @@ def mapVersion(Map<String, ?> map) {
 }
 
 def options = [
-    version: "1.2.2",
+    version: "1.2.3",
     minecraft: [
         use: stonecutter.current.version,
         range: mapVersion(
@@ -74,6 +74,14 @@ processResources {
     inputs.properties(options)
     filesMatching("fabric.mod.json") {
         expand(options)
+    }
+}
+
+loom {
+    runs {
+        client {
+            programArgs("--version", options.minecraft.use)
+        }
     }
 }
 
