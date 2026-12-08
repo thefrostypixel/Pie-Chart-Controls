@@ -12,7 +12,9 @@ import net.minecraft.util.CommonColors;
 import net.minecraft.util.profiling.ProfileResults;
 import net.minecraft.util.profiling.ResultField;
 import org.spongepowered.asm.mixin.*;
-
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.Cancellable;
 import pieChartControls.Config;
 import pieChartControls.Main;
@@ -31,13 +33,16 @@ public abstract class PieChartMixin implements PieChartAccessor {
     @Shadow private String profilerTreePath;
     @Shadow private int bottomOffset;
 
-    @Overwrite public void profilerPieChartKeyPress(int key) {}
+    @Inject(method = "profilerPieChartKeyPress", at = @At("HEAD"), cancellable = true) public void profilerPieChartKeyPress(int key, CallbackInfo ci) {
+        ci.cancel();
+    }
 
     @Unique private int darken(int color) {
         return color & 0xFF000000 | (int) (.5 * (color >> 16 & 0xFF)) << 16 | (int) (.5 * (color >> 8 & 0xFF)) << 8 | (int) (.5 * (color & 0xFF));
     }
 
-    @Overwrite public void extractRenderState(GuiGraphicsExtractor graphics/*? if >=26.3-* {*/, int scaledScreenWidth, int scaledScreenHeight/*?}*/) {
+    @Inject(method = "extractRenderState", at = @At("HEAD"), cancellable = true) public void extractRenderState(GuiGraphicsExtractor graphics/*? if >=26.3-* {*/, int scaledScreenWidth, int scaledScreenHeight/*?}*/, CallbackInfo ci) {
+        ci.cancel();
         if (profilerPieChartResults != null) {
             List<ResultField> fields = profilerPieChartResults.getTimes(profilerTreePath);
             double globalPercentage = fields.removeFirst().globalPercentage;
@@ -109,7 +114,7 @@ public abstract class PieChartMixin implements PieChartAccessor {
 
     @Unique private int selected = 0;
 
-    @Override @Unique public void pieChartControls$onKey(int action, InputWithModifiers event, Cancellable cancellable) {
+    @Override @Unique public void pieChartControls$onKey(int action, InputWithModifiers event, Cancellable c) {
         if (Minecraft.getInstance()./*? if <26.2 {*//*screen*//*?} else {*/gui.screen()/*?}*/ == null && Minecraft.getInstance().getDebugOverlay().showProfilerChart()) {
             if (Keybind.matches(event, Config.activationKeybind)) {
                 if (Config.activationMode == Config.ActivationMode.Hold) {
@@ -171,7 +176,7 @@ public abstract class PieChartMixin implements PieChartAccessor {
                     acted = true;
                 }
                 if (acted && Config.activationMode != Config.ActivationMode.Simultaneous) {
-                    cancellable.cancel();
+                    c.cancel();
                 }
             }
         }
