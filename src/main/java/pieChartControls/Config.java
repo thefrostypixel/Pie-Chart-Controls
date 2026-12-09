@@ -39,4 +39,6 @@ public class Config {
         None, Back, All
     }
     public static DisplayNavigationKeys displayNavigationKeys = DisplayNavigationKeys.None;
+
+    public static CycleButtonWidget.Togglable accessEmpty = CycleButtonWidget.Togglable.Off;
 }

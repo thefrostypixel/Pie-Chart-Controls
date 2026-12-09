@@ -65,13 +65,13 @@ public abstract class PieChartMixin implements PieChartAccessor {
             String usage = decimalFormat.format(globalPercentage) + "%";
             graphics.text(font, usage, right - font.width(usage), statsTop - 129, CommonColors.WHITE);
             selected = Math.max(Math.min(selected, fields.size() - 1), 0);
-            int x = font.width("?");
+            int x = Math.max(font.width("?"), Config.accessEmpty.bool ? 0 : font.width("-"));
             List<Component> prefixes = new ArrayList<>();
             if (Config.controlScheme == Config.ControlScheme.Navigate) {
                 if (Config.displayNavigationKeys == Config.DisplayNavigationKeys.All) {
                     x = Math.max(x, font.width(Config.controlsNavigateUp.getDisplayName()));
                     x = Math.max(x, font.width(Config.controlsNavigateDown.getDisplayName()));
-                    x = Math.max(x, font.width(Config.controlsNavigateSelect.getDisplayName()) + 2 + Math.max(font.width("?"), font.width(">")));
+                    x = Math.max(x, font.width(Config.controlsNavigateSelect.getDisplayName()) + 2 + Math.max(font.width("?"), Math.max(font.width(">"), Config.accessEmpty.bool ? 0 : font.width("-"))));
                 } else {
                     x = Math.max(x, font.width(">"));
                 }
@@ -91,17 +91,37 @@ public abstract class PieChartMixin implements PieChartAccessor {
                     if (Config.displayNavigationKeys == Config.DisplayNavigationKeys.All && i + 1 == selected) {
                         graphics.text(font, Config.controlsNavigateUp.getDisplayName(), left - 2, y, active ? timing.getColor() : darken(timing.getColor()));
                     } else if (i == selected) {
+                        String symbol = "?";
+                        if (!"unspecified".equals(timing.name)) {
+                            symbol = ">";
+                            if (!Config.accessEmpty.bool) {
+                                List<ResultField> children = profilerPieChartResults.getTimes(profilerTreePath + "\u001E" + timing.name);
+                                if (children.size() < 2 || children.size() == 2 && "unspecified".equals(children.get(1).name)) {
+                                    symbol = "-";
+                                }
+                            }
+                        }
                         if (Config.displayNavigationKeys == Config.DisplayNavigationKeys.All) {
                             graphics.text(font, Config.controlsNavigateSelect.getDisplayName(), left - 2, y, active ? timing.getColor() : darken(timing.getColor()));
-                            graphics.text(font, "unspecified".equals(timing.name) ? "?" : ">", left + font.width(Config.controlsNavigateSelect.getDisplayName()), y, active ? timing.getColor() : darken(timing.getColor()));
+                            graphics.text(font, symbol, left + font.width(Config.controlsNavigateSelect.getDisplayName()), y, active ? timing.getColor() : darken(timing.getColor()));
                         } else {
-                            graphics.text(font, "unspecified".equals(timing.name) ? "?" : ">", left - 2, y, active ? timing.getColor() : darken(timing.getColor()));
+                            graphics.text(font, symbol, left - 2, y, active ? timing.getColor() : darken(timing.getColor()));
                         }
                     } else if (Config.displayNavigationKeys == Config.DisplayNavigationKeys.All && i - 1 == selected) {
                         graphics.text(font, Config.controlsNavigateDown.getDisplayName(), left - 2, y, active ? timing.getColor() : darken(timing.getColor()));
                     }
                 } else if (i < prefixes.size()) {
-                    graphics.text(font, "unspecified".equals(timing.name) ? Component.literal("?") : prefixes.get(i), left - 2, y, active ? timing.getColor() : darken(timing.getColor()));
+                    Component symbol = Component.literal("?");
+                    if (!"unspecified".equals(timing.name)) {
+                        symbol = prefixes.get(i);
+                        if (!Config.accessEmpty.bool) {
+                            List<ResultField> children = profilerPieChartResults.getTimes(profilerTreePath + "\u001E" + timing.name);
+                            if (children.size() < 2 || children.size() == 2 && "unspecified".equals(children.get(1).name)) {
+                                symbol = Component.literal("-");
+                            }
+                        }
+                    }
+                    graphics.text(font, symbol, left - 2, y, active ? timing.getColor() : darken(timing.getColor()));
                 }
                 graphics.text(font, timing.name, left + x, y, timing.getColor());
                 String sectionUsage = decimalFormat.format(timing.percentage) + "%";
@@ -186,6 +206,12 @@ public abstract class PieChartMixin implements PieChartAccessor {
         if (profilerPieChartResults != null) {
             List<ResultField> fields = profilerPieChartResults.getTimes(profilerTreePath);
             if (index + 1 < fields.size() && !"unspecified".equals(fields.get(index + 1).name)) {
+                if (!Config.accessEmpty.bool) {
+                    List<ResultField> children = profilerPieChartResults.getTimes(profilerTreePath + "\u001E" + fields.get(index + 1).name);
+                    if (children.size() < 2 || children.size() == 2 && "unspecified".equals(children.get(1).name)) {
+                        return;
+                    }
+                }
                 profilerTreePath += "\u001E" + fields.get(index + 1).name;
                 selected = 0;
             }

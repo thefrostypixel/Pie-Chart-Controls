@@ -35,7 +35,6 @@ public class ConfigScreen extends OptionListScreen {
         super(parent, "pieChartControls");
 
 
-
         options.add(activationMode = new LabeledOption()
             .translatableLabel("pieChartControls.activationMode")
             .translatableDescription("pieChartControls.activationMode.description")
@@ -45,32 +44,32 @@ public class ConfigScreen extends OptionListScreen {
                     Config.activationMode = selected;
                     update();
                 })
-            ));
-
+            )
+        );
         options.add(activationKeybind = new LabeledOption()
             .translatableLabel("pieChartControls.activationKeybind")
             .translatableDescription("pieChartControls.activationKeybind.description")
             .add(new KeybindWidget()
                 .keybind(Config.activationKeybind)
                 .onSelect(keybind -> Config.activationKeybind = keybind)
-            ));
-
+            )
+        );
         options.add(displayActivationKeybind = new LabeledOption()
             .translatableLabel("pieChartControls.displayActivationKeybind")
             .translatableDescription("pieChartControls.displayActivationKeybind.description")
             .add(CycleButtonWidget
                 .ofSelected(Config.displayActivationKeybind)
                 .onCycle(selected -> Config.displayActivationKeybind = selected)
-            ));
-
+            )
+        );
         options.add(indicateInactivity = new LabeledOption()
             .translatableLabel("pieChartControls.indicateInactivity")
             .translatableDescription("pieChartControls.indicateInactivity.description")
             .add(CycleButtonWidget
                 .ofSelected(Config.indicateInactivity)
                 .onCycle(selected -> Config.indicateInactivity = selected)
-            ));
-
+            )
+        );
 
 
         options.add(controlScheme = new LabeledOption()
@@ -82,16 +81,16 @@ public class ConfigScreen extends OptionListScreen {
                     Config.controlScheme = selected;
                     update();
                 })
-            ));
-
+            )
+        );
 
         options.add(controlsHotkeysBack = new LabeledOption()
             .translatableLabel("pieChartControls.controls.hotkeys.back")
             .add(new KeybindWidget()
                 .keybind(Config.controlsHotkeysBack)
                 .onSelect(keybind -> Config.controlsHotkeysBack = keybind)
-            ));
-
+            )
+        );
 
         options.add(controlsCustom = new TitledGroup().collapsable(true).indentChildren(true));
 
@@ -106,15 +105,15 @@ public class ConfigScreen extends OptionListScreen {
             .add(controlsCustomAdd = new ButtonWidget().literalLabel("+").onPress(() -> {
                 Config.controlsCustomKeybinds.add(InputConstants.UNKNOWN);
                 update();
-            })));
-
+            }))
+        );
         controlsCustom.add(controlsCustomBack = new LabeledOption()
             .translatableLabel("pieChartControls.controls.custom.back")
             .add(new KeybindWidget()
                 .keybind(Config.controlsCustomBack)
                 .onSelect(keybind -> Config.controlsCustomBack = keybind)
-            ));
-
+            )
+        );
         controlsCustom.add(controlsCustomKeybinds = new Group());
 
 
@@ -125,37 +124,46 @@ public class ConfigScreen extends OptionListScreen {
             .add(new KeybindWidget()
                 .keybind(Config.controlsNavigateBack)
                 .onSelect(keybind -> Config.controlsNavigateBack = keybind)
-            ));
-
+            )
+        );
         controlsNavigate.add(controlsNavigateSelect = new LabeledOption()
             .translatableLabel("pieChartControls.controls.navigate.select")
             .add(new KeybindWidget()
                 .keybind(Config.controlsNavigateSelect)
                 .onSelect(keybind -> Config.controlsNavigateSelect = keybind)
-            ));
-
+            )
+        );
         controlsNavigate.add(controlsNavigateUp = new LabeledOption()
             .translatableLabel("pieChartControls.controls.navigate.up")
             .add(new KeybindWidget()
                 .keybind(Config.controlsNavigateUp)
                 .onSelect(keybind -> Config.controlsNavigateUp = keybind)
-            ));
-
+            )
+        );
         controlsNavigate.add(controlsNavigateDown = new LabeledOption()
             .translatableLabel("pieChartControls.controls.navigate.down")
             .add(new KeybindWidget()
                 .keybind(Config.controlsNavigateDown)
                 .onSelect(keybind -> Config.controlsNavigateDown = keybind)
-            ));
-
+            )
+        );
         controlsNavigate.add(displayNavigationKeys = new LabeledOption()
             .translatableLabel("pieChartControls.displayNavigationKeys")
             .translatableDescription("pieChartControls.displayNavigationKeys.description")
             .add(CycleButtonWidget
                 .ofSelected(Config.displayNavigationKeys)
                 .onCycle(selected -> Config.displayNavigationKeys = selected)
-            ));
+            )
+        );
 
+        options.add(new LabeledOption()
+            .translatableLabel("pieChartControls.accessEmpty")
+            .translatableDescription("pieChartControls.accessEmpty.description")
+            .add(CycleButtonWidget
+                .ofSelected(Config.accessEmpty)
+                .onCycle(selected -> Config.accessEmpty = selected)
+            )
+        );
 
 
         update();
