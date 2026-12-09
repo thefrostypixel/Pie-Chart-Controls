@@ -20,6 +20,7 @@
     "mixins": [
         "pieChartControls.mixins.json"
     ],
+    "accessWidener": "pieChartControls.accessWidener",
 	"depends": {
         "minecraft": "${minecraft.range}",
         "fabricloader": "${fabricLoader.range}",
