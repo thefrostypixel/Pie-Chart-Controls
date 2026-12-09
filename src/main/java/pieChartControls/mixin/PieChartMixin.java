@@ -9,6 +9,7 @@ import net.minecraft.client.gui.components.debugchart.ProfilerPieChart;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.CommonColors;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.profiling.ProfileResults;
 import net.minecraft.util.profiling.ResultField;
 import org.spongepowered.asm.mixin.*;
@@ -23,6 +24,7 @@ import pieChartControls.accessor.PieChartAccessor;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 
@@ -50,18 +52,30 @@ public abstract class PieChartMixin implements PieChartAccessor {
             int left = right - 210;
             int bottom = /*? if <26.3-* {*//*graphics.guiHeight()*//*?} else {*/scaledScreenHeight/*?}*/ - bottomOffset - 5;
             int statsTop = bottom - fields.size() * font.lineHeight;
-            graphics.fill(left - 5, statsTop - 134, right + 5, bottom + 5, 0x90505050);
-            graphics.profilerChart(fields, left, statsTop - 119, right, statsTop - 5);
-            DecimalFormat decimalFormat = new DecimalFormat("##0.00");
-            decimalFormat.setDecimalFormatSymbols(DecimalFormatSymbols.getInstance(Locale.ROOT));
-            boolean active = Config.activationMode == Config.ActivationMode.Simultaneous || Main.active || !Config.indicateInactivity.bool;
             Component prefix = "root".equals(profilerTreePath) ? Component.empty()
                 : Config.controlScheme == Config.ControlScheme.Vanilla ? Component.literal("0")
                 : Config.controlScheme == Config.ControlScheme.Hotkeys ? Config.controlsHotkeysBack.getDisplayName()
                 : Config.controlScheme == Config.ControlScheme.Custom ? Config.controlsCustomBack.getDisplayName()
                 : Config.displayNavigationKeys == Config.DisplayNavigationKeys.None ? Component.literal("<") : Config.controlsNavigateBack.getDisplayName();
-            graphics.text(font, prefix, left - 2, statsTop - 129, active ? 0xFFFFFFFF : darken(0xFFFFFFFF));
-            graphics.text(font, profilerTreePath.replace("\u001E", "."), left + font.width(prefix), statsTop - 129, CommonColors.WHITE);
+            int prefixWidth = font.width(prefix);
+            List<String> pathLines = new ArrayList<>(List.of("root"));
+            String[] path = profilerTreePath.substring(4).split("\u001E");
+            for (int i = 1; i < path.length; i++) {
+                if (font.width(pathLines.getLast() + "." + path[i]) > 170 - prefixWidth) {
+                    pathLines.add("." + path[i]);
+                } else {
+                    pathLines.set(pathLines.size() - 1, pathLines.getLast() + "." + path[i]);
+                }
+            }
+            graphics.fill(left - 5, statsTop - 125 - pathLines.size() * font.lineHeight, right + 5, bottom + 5, 0x90505050);
+            graphics.profilerChart(fields, left, statsTop - 119, right, statsTop - 5);
+            DecimalFormat decimalFormat = new DecimalFormat("##0.00");
+            decimalFormat.setDecimalFormatSymbols(DecimalFormatSymbols.getInstance(Locale.ROOT));
+            boolean active = Config.activationMode == Config.ActivationMode.Simultaneous || Main.active || !Config.indicateInactivity.bool;
+            graphics.text(font, prefix, left - 2, statsTop - 120 - pathLines.size() * font.lineHeight, active ? 0xFFFFFFFF : darken(0xFFFFFFFF));
+            for (int i = 0; i < pathLines.size(); i++) {
+                graphics.text(font, pathLines.get(i), left + prefixWidth, statsTop - 120 - (pathLines.size() - i) * font.lineHeight, CommonColors.WHITE);
+            }
             String usage = decimalFormat.format(globalPercentage) + "%";
             graphics.text(font, usage, right - font.width(usage), statsTop - 129, CommonColors.WHITE);
             selected = Math.max(Math.min(selected, fields.size() - 1), 0);
