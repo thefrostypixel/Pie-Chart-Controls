@@ -25,9 +25,9 @@
 
     "pieChartControls.controls.hotkeys.back": "Zurück",
 
-    "pieChartControls.controls.custom.count": "Eigene Tasten",
+    "pieChartControls.controls.custom.title": "Eigene Tasten",
     "pieChartControls.controls.custom.back": "Zurück",
-    "pieChartControls.controls.custom.number": "Nummer %s",
+    "pieChartControls.controls.custom.subCategory": "Unterkategorie %s",
 
     "pieChartControls.controls.navigate.back": "Zurück",
     "pieChartControls.controls.navigate.select": "Wählen",

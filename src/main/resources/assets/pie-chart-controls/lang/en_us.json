@@ -25,9 +25,9 @@
 
     "pieChartControls.controls.hotkeys.back": "Back",
 
-    "pieChartControls.controls.custom.count": "Custom keys",
+    "pieChartControls.controls.custom.title": "Custom keys",
     "pieChartControls.controls.custom.back": "Back",
-    "pieChartControls.controls.custom.number": "Number %s",
+    "pieChartControls.controls.custom.subCategory": "Sub-category %s",
 
     "pieChartControls.controls.navigate.back": "Back",
     "pieChartControls.controls.navigate.select": "Select",

@@ -8,34 +8,24 @@ import frostyLib.widget.KeybindWidget;
 import net.minecraft.client.gui.screens.Screen;
 
 public class ConfigScreen extends OptionListScreen {
-    public LabeledOption activationMode;
     public LabeledOption activationKeybind;
     public LabeledOption displayActivationKeybind;
     public LabeledOption indicateInactivity;
 
-    public LabeledOption controlScheme;
-
     public LabeledOption controlsHotkeysBack;
 
     public Group controlsCustom;
-    public LabeledOption controlsCustomCount;
     public ButtonWidget controlsCustomRemove;
     public ButtonWidget controlsCustomAdd;
-    public LabeledOption controlsCustomBack;
     public Group controlsCustomKeybinds;
 
     public Group controlsNavigate;
-    public LabeledOption controlsNavigateBack;
-    public LabeledOption controlsNavigateSelect;
-    public LabeledOption controlsNavigateUp;
-    public LabeledOption controlsNavigateDown;
-    public LabeledOption displayNavigationKeys;
 
     public ConfigScreen(Screen parent) {
         super(parent, "pieChartControls");
 
 
-        options.add(activationMode = new LabeledOption()
+        options.add(new LabeledOption()
             .translatableLabel("pieChartControls.activationMode")
             .translatableDescription("pieChartControls.activationMode.description")
             .add(CycleButtonWidget
@@ -71,8 +61,9 @@ public class ConfigScreen extends OptionListScreen {
             )
         );
 
+        options.add(new SpaceOption());
 
-        options.add(controlScheme = new LabeledOption()
+        options.add(new LabeledOption()
             .translatableLabel("pieChartControls.controlScheme")
             .translatableDescription("pieChartControls.controlScheme.description")
             .add(CycleButtonWidget
@@ -92,22 +83,21 @@ public class ConfigScreen extends OptionListScreen {
             )
         );
 
-        options.add(controlsCustom = new TitledGroup().collapsable(true).indentChildren(true));
-
-        controlsCustom.add(controlsCustomCount = new LabeledOption()
-            .translatableLabel("pieChartControls.controls.custom.count")
-            .add(controlsCustomRemove = new ButtonWidget().literalLabel("-").onPress(() -> {
+        options.add(controlsCustom = new TitledGroup()
+            .translatableTitle("pieChartControls.controls.custom.title")
+            .addWidget(controlsCustomRemove = new ButtonWidget().literalLabel("-").onPress(() -> {
                 if (!Config.controlsCustomKeybinds.isEmpty()) {
                     Config.controlsCustomKeybinds.removeLast();
                     update();
                 }
             }))
-            .add(controlsCustomAdd = new ButtonWidget().literalLabel("+").onPress(() -> {
+                .addWidget(controlsCustomAdd = new ButtonWidget().literalLabel("+").onPress(() -> {
                 Config.controlsCustomKeybinds.add(InputConstants.UNKNOWN);
                 update();
             }))
         );
-        controlsCustom.add(controlsCustomBack = new LabeledOption()
+
+        controlsCustom.add(new LabeledOption()
             .translatableLabel("pieChartControls.controls.custom.back")
             .add(new KeybindWidget()
                 .keybind(Config.controlsCustomBack)
@@ -119,35 +109,35 @@ public class ConfigScreen extends OptionListScreen {
 
         options.add(controlsNavigate = new Group());
 
-        controlsNavigate.add(controlsNavigateBack = new LabeledOption()
+        controlsNavigate.add(new LabeledOption()
             .translatableLabel("pieChartControls.controls.navigate.back")
             .add(new KeybindWidget()
                 .keybind(Config.controlsNavigateBack)
                 .onSelect(keybind -> Config.controlsNavigateBack = keybind)
             )
         );
-        controlsNavigate.add(controlsNavigateSelect = new LabeledOption()
+        controlsNavigate.add(new LabeledOption()
             .translatableLabel("pieChartControls.controls.navigate.select")
             .add(new KeybindWidget()
                 .keybind(Config.controlsNavigateSelect)
                 .onSelect(keybind -> Config.controlsNavigateSelect = keybind)
             )
         );
-        controlsNavigate.add(controlsNavigateUp = new LabeledOption()
+        controlsNavigate.add(new LabeledOption()
             .translatableLabel("pieChartControls.controls.navigate.up")
             .add(new KeybindWidget()
                 .keybind(Config.controlsNavigateUp)
                 .onSelect(keybind -> Config.controlsNavigateUp = keybind)
             )
         );
-        controlsNavigate.add(controlsNavigateDown = new LabeledOption()
+        controlsNavigate.add(new LabeledOption()
             .translatableLabel("pieChartControls.controls.navigate.down")
             .add(new KeybindWidget()
                 .keybind(Config.controlsNavigateDown)
                 .onSelect(keybind -> Config.controlsNavigateDown = keybind)
             )
         );
-        controlsNavigate.add(displayNavigationKeys = new LabeledOption()
+        controlsNavigate.add(new LabeledOption()
             .translatableLabel("pieChartControls.displayNavigationKeys")
             .translatableDescription("pieChartControls.displayNavigationKeys.description")
             .add(CycleButtonWidget
@@ -155,6 +145,8 @@ public class ConfigScreen extends OptionListScreen {
                 .onCycle(selected -> Config.displayNavigationKeys = selected)
             )
         );
+
+        options.add(new SpaceOption());
 
         options.add(new LabeledOption()
             .translatableLabel("pieChartControls.accessEmpty")
@@ -183,7 +175,7 @@ public class ConfigScreen extends OptionListScreen {
         for (int i = 0; i < Config.controlsCustomKeybinds.size(); i++) {
             int finalI = i;
             controlsCustomKeybinds.add(new LabeledOption()
-                .translatableLabel("pieChartControls.controls.custom.number", i + 1 + "")
+                .translatableLabel("pieChartControls.controls.custom.subCategory", i + 1 + "")
                 .add(new KeybindWidget()
                     .keybind(Config.controlsCustomKeybinds.get(i))
                     .onSelect(keybind -> {
