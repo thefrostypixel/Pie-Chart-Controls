@@ -11,7 +11,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.CommonColors;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.profiling.ProfileResults;
+import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.profiling.ResultField;
+import net.minecraft.util.profiling.Zone;
 import org.spongepowered.asm.mixin.*;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -35,6 +37,10 @@ public abstract class PieChartMixin implements PieChartAccessor {
     @Shadow private String profilerTreePath;
     @Shadow private int bottomOffset;
 
+    @Unique private final DecimalFormat decimalFormat = new DecimalFormat("##0.00") {{
+        setDecimalFormatSymbols(DecimalFormatSymbols.getInstance(Locale.ROOT));
+    }};
+
     @Inject(method = "profilerPieChartKeyPress", at = @At("HEAD"), cancellable = true) public void profilerPieChartKeyPress(int key, CallbackInfo ci) {
         ci.cancel();
     }
@@ -46,102 +52,115 @@ public abstract class PieChartMixin implements PieChartAccessor {
     @Inject(method = "extractRenderState", at = @At("HEAD"), cancellable = true) public void extractRenderState(GuiGraphicsExtractor graphics/*? if >=26.3-* {*/, int scaledScreenWidth, int scaledScreenHeight/*?}*/, CallbackInfo ci) {
         ci.cancel();
         if (profilerPieChartResults != null) {
-            List<ResultField> fields = profilerPieChartResults.getTimes(profilerTreePath);
-            double globalPercentage = fields.removeFirst().globalPercentage;
             int right = /*? if <26.3-* {*//*graphics.guiWidth()*//*?} else {*/scaledScreenWidth/*?}*/ - 10;
             int left = right - 210;
+            int statsTop;
             int bottom = /*? if <26.3-* {*//*graphics.guiHeight()*//*?} else {*/scaledScreenHeight/*?}*/ - bottomOffset - 5;
-            int statsTop = bottom - fields.size() * font.lineHeight;
-            Component prefix = "root".equals(profilerTreePath) ? Component.empty()
-                : Config.controlScheme == Config.ControlScheme.Vanilla ? Component.literal("0")
-                : Config.controlScheme == Config.ControlScheme.Hotkeys ? Config.controlsHotkeysBack.getDisplayName()
-                : Config.controlScheme == Config.ControlScheme.Custom ? Config.controlsCustomBack.getDisplayName()
-                : Config.displayNavigationKeys == Config.DisplayNavigationKeys.None ? Component.literal("<") : Config.controlsNavigateBack.getDisplayName();
-            int prefixWidth = font.width(prefix);
-            List<String> pathLines = new ArrayList<>(List.of("root"));
-            String[] path = profilerTreePath.substring(4).split("\u001E");
-            for (int i = 1; i < path.length; i++) {
-                if (font.width(pathLines.getLast() + "." + path[i]) > 170 - prefixWidth) {
-                    pathLines.add("." + path[i]);
-                } else {
-                    pathLines.set(pathLines.size() - 1, pathLines.getLast() + "." + path[i]);
-                }
-            }
-            graphics.fill(left - 5, statsTop - 125 - pathLines.size() * font.lineHeight, right + 5, bottom + 5, 0x90505050);
-            graphics.profilerChart(fields, left, statsTop - 119, right, statsTop - 5);
-            DecimalFormat decimalFormat = new DecimalFormat("##0.00");
-            decimalFormat.setDecimalFormatSymbols(DecimalFormatSymbols.getInstance(Locale.ROOT));
             boolean active = Config.activationMode == Config.ActivationMode.Simultaneous || Main.active || !Config.indicateInactivity.bool;
-            graphics.text(font, prefix, left - 2, statsTop - 120 - pathLines.size() * font.lineHeight, active ? 0xFFFFFFFF : darken(0xFFFFFFFF));
-            for (int i = 0; i < pathLines.size(); i++) {
-                graphics.text(font, pathLines.get(i), left + prefixWidth, statsTop - 120 - (pathLines.size() - i) * font.lineHeight, CommonColors.WHITE);
+            List<ResultField> fields;
+            try (Zone zone = Profiler.get().zone("getResults")) {
+                fields = profilerPieChartResults.getTimes(profilerTreePath);
             }
-            String usage = decimalFormat.format(globalPercentage) + "%";
-            graphics.text(font, usage, right - font.width(usage), statsTop - 129, CommonColors.WHITE);
-            selected = Math.max(Math.min(selected, fields.size() - 1), 0);
-            int x = Math.max(font.width("?"), Config.accessEmpty.bool ? 0 : font.width("-"));
-            List<Component> prefixes = new ArrayList<>();
-            if (Config.controlScheme == Config.ControlScheme.Navigate) {
-                if (Config.displayNavigationKeys == Config.DisplayNavigationKeys.All) {
-                    x = Math.max(x, font.width(Config.controlsNavigateUp.getDisplayName()));
-                    x = Math.max(x, font.width(Config.controlsNavigateDown.getDisplayName()));
-                    x = Math.max(x, font.width(Config.controlsNavigateSelect.getDisplayName()) + 2 + Math.max(font.width("?"), Math.max(font.width(">"), Config.accessEmpty.bool ? 0 : font.width("-"))));
-                } else {
-                    x = Math.max(x, font.width(">"));
+            try (Zone zone = Profiler.get().zone("global")) {
+                double globalPercentage = fields.removeFirst().globalPercentage;
+                statsTop = bottom - fields.size() * font.lineHeight;
+                Component prefix = "root".equals(profilerTreePath) ? Component.empty()
+                    : Config.controlScheme == Config.ControlScheme.Vanilla ? Component.literal("0")
+                    : Config.controlScheme == Config.ControlScheme.Hotkeys ? Config.controlsHotkeysBack.getDisplayName()
+                    : Config.controlScheme == Config.ControlScheme.Custom ? Config.controlsCustomBack.getDisplayName()
+                    : Config.displayNavigationKeys == Config.DisplayNavigationKeys.None ? Component.literal("<") : Config.controlsNavigateBack.getDisplayName();
+                int prefixWidth = font.width(prefix);
+                List<String> pathLines = new ArrayList<>(List.of("root"));
+                String[] path = profilerTreePath.substring(4).split("\u001E");
+                for (int i = 1; i < path.length; i++) {
+                    if (font.width(pathLines.getLast() + "." + path[i]) > 170 - prefixWidth) {
+                        pathLines.add("." + path[i]);
+                    } else {
+                        pathLines.set(pathLines.size() - 1, pathLines.getLast() + "." + path[i]);
+                    }
                 }
-            } else {
-                for (int i = 0; i < Math.min(Config.controlScheme == Config.ControlScheme.Custom ? Config.controlsCustomKeybinds.size() : 9, fields.size()); ++i) {
-                    prefixes.add(prefix = Config.controlScheme == Config.ControlScheme.Vanilla ? Component.literal(i + 1 + "") : (Config.controlScheme == Config.ControlScheme.Hotkeys ? Keybind.key(Minecraft.getInstance().options.keyHotbarSlots[i]) : Config.controlsCustomKeybinds.get(i)).getDisplayName());
-                    x = Math.max(x, font.width(prefix));
+                graphics.fill(left - 5, statsTop - 125 - pathLines.size() * font.lineHeight, right + 5, bottom + 5, 0x90505050);
+                graphics.text(font, prefix, left - 2, statsTop - 120 - pathLines.size() * font.lineHeight, active ? 0xFFFFFFFF : darken(0xFFFFFFFF));
+                for (int i = 0; i < pathLines.size(); i++) {
+                    graphics.text(font, pathLines.get(i), left + prefixWidth, statsTop - 120 - (pathLines.size() - i) * font.lineHeight, CommonColors.WHITE);
                 }
+                String usage = decimalFormat.format(globalPercentage) + "%";
+                graphics.text(font, usage, right - font.width(usage), statsTop - 129, CommonColors.WHITE);
             }
-            if (Config.activationMode != Config.ActivationMode.Simultaneous && Config.displayActivationKeybind.bool) {
-                graphics.text(font, Config.activationKeybind.getDisplayName(), left - 2, statsTop - 2 - font.lineHeight, 0xFFDDDDDD);
+            try (Zone zone = Profiler.get().zone("pie")) {
+                graphics.profilerChart(fields, left, statsTop - 119, right, statsTop - 5);
             }
-            for (int i = 0; i < fields.size(); ++i) {
-                int y = statsTop + i * font.lineHeight;
-                ResultField timing = fields.get(i);
+            try (Zone zone = Profiler.get().zone("categories")) {
+                selected = Math.max(Math.min(selected, fields.size() - 1), 0);
+                int x = Math.max(font.width("?"), Config.accessEmpty.bool ? 0 : font.width("-"));
+                List<Component> prefixes = new ArrayList<>();
                 if (Config.controlScheme == Config.ControlScheme.Navigate) {
-                    if (Config.displayNavigationKeys == Config.DisplayNavigationKeys.All && i + 1 == selected) {
-                        graphics.text(font, Config.controlsNavigateUp.getDisplayName(), left - 2, y, active ? timing.getColor() : darken(timing.getColor()));
-                    } else if (i == selected) {
-                        String symbol = "?";
+                    if (Config.displayNavigationKeys == Config.DisplayNavigationKeys.All) {
+                        x = Math.max(x, font.width(Config.controlsNavigateUp.getDisplayName()));
+                        x = Math.max(x, font.width(Config.controlsNavigateDown.getDisplayName()));
+                        x = Math.max(x, font.width(Config.controlsNavigateSelect.getDisplayName()) + 2 + Math.max(font.width("?"), Math.max(font.width(">"), Config.accessEmpty.bool ? 0 : font.width("-"))));
+                    } else {
+                        x = Math.max(x, font.width(">"));
+                    }
+                } else {
+                    for (int i = 0; i < Math.min(Config.controlScheme == Config.ControlScheme.Custom ? Config.controlsCustomKeybinds.size() : 9, fields.size()); ++i) {
+                        Component prefix = Config.controlScheme == Config.ControlScheme.Vanilla ? Component.literal(i + 1 + "") : (Config.controlScheme == Config.ControlScheme.Hotkeys ? Keybind.key(Minecraft.getInstance().options.keyHotbarSlots[i]) : Config.controlsCustomKeybinds.get(i)).getDisplayName();
+                        prefixes.add(prefix);
+                        x = Math.max(x, font.width(prefix));
+                    }
+                }
+                if (Config.activationMode != Config.ActivationMode.Simultaneous && Config.displayActivationKeybind.bool) {
+                    graphics.text(font, Config.activationKeybind.getDisplayName(), left - 2, statsTop - 2 - font.lineHeight, 0xFFDDDDDD);
+                }
+                for (int i = 0; i < fields.size(); ++i) {
+                    int y = statsTop + i * font.lineHeight;
+                    ResultField timing = fields.get(i);
+                    if (Config.controlScheme == Config.ControlScheme.Navigate) {
+                        if (Config.displayNavigationKeys == Config.DisplayNavigationKeys.All && i + 1 == selected) {
+                            graphics.text(font, Config.controlsNavigateUp.getDisplayName(), left - 2, y, active ? timing.getColor() : darken(timing.getColor()));
+                        } else if (i == selected) {
+                            String symbol = "?";
+                            if (!"unspecified".equals(timing.name)) {
+                                symbol = ">";
+                                if (!Config.accessEmpty.bool) {
+                                    try (Zone zone1 = Profiler.get().zone("getResults")) {
+                                        List<ResultField> children = profilerPieChartResults.getTimes(profilerTreePath + "\u001E" + timing.name);
+                                        if (children.size() < 2 || children.size() == 2 && "unspecified".equals(children.get(1).name)) {
+                                            symbol = "-";
+                                        }
+                                    }
+                                }
+                            }
+                            if (Config.displayNavigationKeys == Config.DisplayNavigationKeys.All) {
+                                graphics.text(font, Config.controlsNavigateSelect.getDisplayName(), left - 2, y, active ? timing.getColor() : darken(timing.getColor()));
+                                graphics.text(font, symbol, left + font.width(Config.controlsNavigateSelect.getDisplayName()), y, active ? timing.getColor() : darken(timing.getColor()));
+                            } else {
+                                graphics.text(font, symbol, left - 2, y, active ? timing.getColor() : darken(timing.getColor()));
+                            }
+                        } else if (Config.displayNavigationKeys == Config.DisplayNavigationKeys.All && i - 1 == selected) {
+                            graphics.text(font, Config.controlsNavigateDown.getDisplayName(), left - 2, y, active ? timing.getColor() : darken(timing.getColor()));
+                        }
+                    } else if (i < prefixes.size()) {
+                        Component symbol = Component.literal("?");
                         if (!"unspecified".equals(timing.name)) {
-                            symbol = ">";
+                            symbol = prefixes.get(i);
                             if (!Config.accessEmpty.bool) {
-                                List<ResultField> children = profilerPieChartResults.getTimes(profilerTreePath + "\u001E" + timing.name);
-                                if (children.size() < 2 || children.size() == 2 && "unspecified".equals(children.get(1).name)) {
-                                    symbol = "-";
+                                try (Zone zone1 = Profiler.get().zone("getResults")) {
+                                    List<ResultField> children = profilerPieChartResults.getTimes(profilerTreePath + "\u001E" + timing.name);
+                                    if (children.size() < 2 || children.size() == 2 && "unspecified".equals(children.get(1).name)) {
+                                        symbol = Component.literal("-");
+                                    }
                                 }
                             }
                         }
-                        if (Config.displayNavigationKeys == Config.DisplayNavigationKeys.All) {
-                            graphics.text(font, Config.controlsNavigateSelect.getDisplayName(), left - 2, y, active ? timing.getColor() : darken(timing.getColor()));
-                            graphics.text(font, symbol, left + font.width(Config.controlsNavigateSelect.getDisplayName()), y, active ? timing.getColor() : darken(timing.getColor()));
-                        } else {
-                            graphics.text(font, symbol, left - 2, y, active ? timing.getColor() : darken(timing.getColor()));
-                        }
-                    } else if (Config.displayNavigationKeys == Config.DisplayNavigationKeys.All && i - 1 == selected) {
-                        graphics.text(font, Config.controlsNavigateDown.getDisplayName(), left - 2, y, active ? timing.getColor() : darken(timing.getColor()));
+                        graphics.text(font, symbol, left - 2, y, active ? timing.getColor() : darken(timing.getColor()));
                     }
-                } else if (i < prefixes.size()) {
-                    Component symbol = Component.literal("?");
-                    if (!"unspecified".equals(timing.name)) {
-                        symbol = prefixes.get(i);
-                        if (!Config.accessEmpty.bool) {
-                            List<ResultField> children = profilerPieChartResults.getTimes(profilerTreePath + "\u001E" + timing.name);
-                            if (children.size() < 2 || children.size() == 2 && "unspecified".equals(children.get(1).name)) {
-                                symbol = Component.literal("-");
-                            }
-                        }
-                    }
-                    graphics.text(font, symbol, left - 2, y, active ? timing.getColor() : darken(timing.getColor()));
+                    graphics.text(font, timing.name, left + x, y, timing.getColor());
+                    String sectionUsage = decimalFormat.format(timing.percentage) + "%";
+                    graphics.text(font, sectionUsage, right - font.width(sectionUsage) - 50, y, timing.getColor());
+                    String totalUsage = decimalFormat.format(timing.globalPercentage) + "%";
+                    graphics.text(font, totalUsage, right - font.width(totalUsage), y, timing.getColor());
                 }
-                graphics.text(font, timing.name, left + x, y, timing.getColor());
-                String sectionUsage = decimalFormat.format(timing.percentage) + "%";
-                graphics.text(font, sectionUsage, right - font.width(sectionUsage) - 50, y, timing.getColor());
-                String totalUsage = decimalFormat.format(timing.globalPercentage) + "%";
-                graphics.text(font, totalUsage, right - font.width(totalUsage), y, timing.getColor());
             }
         }
     }
