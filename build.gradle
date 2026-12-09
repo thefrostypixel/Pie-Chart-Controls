@@ -78,6 +78,8 @@ processResources {
 }
 
 loom {
+    accessWidenerPath = stonecutter.process(rootProject.file("src/main/resources/pieChartControls.accessWidener"), "build/pieChartControls.accessWidener")
+
     runs {
         client {
             programArgs("--version", options.minecraft.use)

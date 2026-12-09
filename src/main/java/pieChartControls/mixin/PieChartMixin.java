@@ -149,7 +149,7 @@ public abstract class PieChartMixin implements PieChartAccessor {
     @Unique private int selected = 0;
 
     @Override @Unique public void pieChartControls$onKey(int action, InputWithModifiers event, Cancellable c) {
-        if (Minecraft.getInstance()./*? if <26.2 {*//*screen*//*?} else {*/gui.screen()/*?}*/ == null && Minecraft.getInstance().getDebugOverlay().showProfilerChart()) {
+        if (!Minecraft.getInstance().textInputManager().textInputEnabled && Minecraft.getInstance().getDebugOverlay().showProfilerChart()) {
             if (Keybind.matches(event, Config.activationKeybind)) {
                 if (Config.activationMode == Config.ActivationMode.Hold) {
                     if (action == InputConstants.PRESS) {
