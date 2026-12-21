@@ -22,7 +22,7 @@ public class Config {
     public enum ControlScheme implements CycleButtonWidget.Cyclable {
         Vanilla, Hotkeys, Custom, Navigate
     }
-    public static ControlScheme controlScheme = ControlScheme.Vanilla;
+    public static ControlScheme controlScheme = ControlScheme.Navigate;
 
     public static InputConstants.Key controlsHotkeysBack = InputConstants.getKey("key.keyboard.0");
 
