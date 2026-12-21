@@ -2,6 +2,7 @@ package pieChartControls;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import frostyLib.util.SavedConfig;
+import frostyLib.util.TranslationPath;
 import frostyLib.widget.CycleButtonWidget;
 
 import java.util.ArrayList;
@@ -9,17 +10,17 @@ import java.util.List;
 
 @SavedConfig.Path("Pie-Chart-Controls.json")
 public class Config {
-    @CycleButtonWidget.Cyclable.TranslationPath("pieChartControls.activationMode")
-    public enum ActivationMode implements CycleButtonWidget.Cyclable {
+    @TranslationPath("pieChartControls.activationMode")
+    public enum ActivationMode {
         Simultaneous, Hold, Toggle
     }
     public static ActivationMode activationMode = ActivationMode.Simultaneous;
     public static InputConstants.Key activationKeybind = InputConstants.UNKNOWN;
-    public static CycleButtonWidget.Togglable displayActivationKeybind = CycleButtonWidget.Togglable.Off;
-    public static CycleButtonWidget.Togglable indicateInactivity = CycleButtonWidget.Togglable.On;
+    public static boolean displayActivationKeybind = false;
+    public static boolean indicateInactivity = true;
 
-    @CycleButtonWidget.Cyclable.TranslationPath("pieChartControls.controlScheme")
-    public enum ControlScheme implements CycleButtonWidget.Cyclable {
+    @TranslationPath("pieChartControls.controlScheme")
+    public enum ControlScheme {
         Vanilla, Hotkeys, Custom, Navigate
     }
     public static ControlScheme controlScheme = ControlScheme.Navigate;
@@ -34,11 +35,11 @@ public class Config {
     public static InputConstants.Key controlsNavigateUp = InputConstants.getKey("key.keyboard.up");
     public static InputConstants.Key controlsNavigateDown = InputConstants.getKey("key.keyboard.down");
 
-    @CycleButtonWidget.Cyclable.TranslationPath("pieChartControls.displayNavigationKeys")
-    public enum DisplayNavigationKeys implements CycleButtonWidget.Cyclable {
+    @TranslationPath("pieChartControls.displayNavigationKeys")
+    public enum DisplayNavigationKeys {
         None, Back, All
     }
     public static DisplayNavigationKeys displayNavigationKeys = DisplayNavigationKeys.None;
 
-    public static CycleButtonWidget.Togglable accessEmpty = CycleButtonWidget.Togglable.Off;
+    public static boolean accessEmpty = false;
 }

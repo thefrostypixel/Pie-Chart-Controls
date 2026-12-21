@@ -56,7 +56,7 @@ public abstract class PieChartMixin implements PieChartAccessor {
             int left = right - 210;
             int statsTop;
             int bottom = /*? if <26.3-* {*//*graphics.guiHeight()*//*?} else {*/scaledScreenHeight/*?}*/ - bottomOffset - 5;
-            boolean active = Config.activationMode == Config.ActivationMode.Simultaneous || Main.active || !Config.indicateInactivity.bool;
+            boolean active = Config.activationMode == Config.ActivationMode.Simultaneous || Main.active || !Config.indicateInactivity;
             List<ResultField> fields;
             try (Zone zone = Profiler.get().zone("getResults")) {
                 fields = profilerPieChartResults.getTimes(profilerTreePath);
@@ -92,13 +92,13 @@ public abstract class PieChartMixin implements PieChartAccessor {
             }
             try (Zone zone = Profiler.get().zone("categories")) {
                 selected = Math.max(Math.min(selected, fields.size() - 1), 0);
-                int x = Math.max(font.width("?"), Config.accessEmpty.bool ? 0 : font.width("-"));
+                int x = Math.max(font.width("?"), Config.accessEmpty ? 0 : font.width("-"));
                 List<Component> prefixes = new ArrayList<>();
                 if (Config.controlScheme == Config.ControlScheme.Navigate) {
                     if (Config.displayNavigationKeys == Config.DisplayNavigationKeys.All) {
                         x = Math.max(x, font.width(Config.controlsNavigateUp.getDisplayName()));
                         x = Math.max(x, font.width(Config.controlsNavigateDown.getDisplayName()));
-                        x = Math.max(x, font.width(Config.controlsNavigateSelect.getDisplayName()) + 2 + Math.max(font.width("?"), Math.max(font.width(">"), Config.accessEmpty.bool ? 0 : font.width("-"))));
+                        x = Math.max(x, font.width(Config.controlsNavigateSelect.getDisplayName()) + 2 + Math.max(font.width("?"), Math.max(font.width(">"), Config.accessEmpty ? 0 : font.width("-"))));
                     } else {
                         x = Math.max(x, font.width(">"));
                     }
@@ -109,7 +109,7 @@ public abstract class PieChartMixin implements PieChartAccessor {
                         x = Math.max(x, font.width(prefix));
                     }
                 }
-                if (Config.activationMode != Config.ActivationMode.Simultaneous && Config.displayActivationKeybind.bool) {
+                if (Config.activationMode != Config.ActivationMode.Simultaneous && Config.displayActivationKeybind) {
                     graphics.text(font, Config.activationKeybind.getDisplayName(), left - 2, statsTop - 2 - font.lineHeight, 0xFFDDDDDD);
                 }
                 for (int i = 0; i < fields.size(); ++i) {
@@ -122,7 +122,7 @@ public abstract class PieChartMixin implements PieChartAccessor {
                             String symbol = "?";
                             if (!"unspecified".equals(timing.name)) {
                                 symbol = ">";
-                                if (!Config.accessEmpty.bool) {
+                                if (!Config.accessEmpty) {
                                     try (Zone zone1 = Profiler.get().zone("getResults")) {
                                         List<ResultField> children = profilerPieChartResults.getTimes(profilerTreePath + "\u001E" + timing.name);
                                         if (children.size() < 2 || children.size() == 2 && "unspecified".equals(children.get(1).name)) {
@@ -144,7 +144,7 @@ public abstract class PieChartMixin implements PieChartAccessor {
                         Component symbol = Component.literal("?");
                         if (!"unspecified".equals(timing.name)) {
                             symbol = prefixes.get(i);
-                            if (!Config.accessEmpty.bool) {
+                            if (!Config.accessEmpty) {
                                 try (Zone zone1 = Profiler.get().zone("getResults")) {
                                     List<ResultField> children = profilerPieChartResults.getTimes(profilerTreePath + "\u001E" + timing.name);
                                     if (children.size() < 2 || children.size() == 2 && "unspecified".equals(children.get(1).name)) {
@@ -239,7 +239,7 @@ public abstract class PieChartMixin implements PieChartAccessor {
         if (profilerPieChartResults != null) {
             List<ResultField> fields = profilerPieChartResults.getTimes(profilerTreePath);
             if (index + 1 < fields.size() && !"unspecified".equals(fields.get(index + 1).name)) {
-                if (!Config.accessEmpty.bool) {
+                if (!Config.accessEmpty) {
                     List<ResultField> children = profilerPieChartResults.getTimes(profilerTreePath + "\u001E" + fields.get(index + 1).name);
                     if (children.size() < 2 || children.size() == 2 && "unspecified".equals(children.get(1).name)) {
                         return;
